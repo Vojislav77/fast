@@ -33,8 +33,8 @@
 
 **Keyboard Shortcuts**
 
-Shortcut	Action
-Alt+Shift+F	Show/Hide app (global)
+Shortcut	    Action
+Alt+Shift+F	    Show/Hide app (global)
 Ctrl+Shift+W	Quick log water
 Ctrl+Shift+E	Quick log weight
 
@@ -47,3 +47,29 @@ Right-click the tray icon to access:
     • View history
     • GitHub link
     • Quit
+
+**Screenshots**
+
+
+
+**Tech Stack**
+    • Electron - Desktop framework
+    • Vanilla JavaScript - No frameworks needed
+    • CSS Variables - Dark/Light theme
+    • LocalStorage - Data persistence
+
+**License**
+MIT License - see LICENSE for details
+
+**Contributing**
+    1. Fork the repository
+    2. Create a feature branch (git checkout -b feature/amazing-feature)
+    3. Commit your changes (git commit -m 'Add amazing feature')
+    4. Push to the branch (git push origin feature/amazing-feature)
+    5. Open a Pull Request
+
+**Support**
+    • Report Issue
+    • GitHub Repository
+
+Made with ❤️ by Vojislav77
