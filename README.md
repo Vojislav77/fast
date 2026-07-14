@@ -30,3 +30,19 @@
     cd fast-tracker
     npm install
     npm start
+
+**Keyboard Shortcuts**
+
+    Shortcut	Action
+    Alt+Shift+F	Show/Hide app (global)
+    Ctrl+Shift+W	Quick log water
+    Ctrl+Shift+E	Quick log weight
+
+**System Tray**
+
+Right-click the tray icon to access:
+    • Show/Hide app
+    • Quick log water/weight
+    • View history
+    • GitHub link
+    • Quit
