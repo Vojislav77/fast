@@ -5,7 +5,7 @@
 
 ## A beautiful, feature-rich intermittent fasting tracker with system tray support.
 
-<img width="542" height="1243" alt="fast-browser-1" src="https://github.com/user-attachments/assets/0fa35e94-5217-478f-80bf-11c0896fcefc" />
+<img width="823" height="1229" alt="fast-appimage-1" src="https://github.com/user-attachments/assets/bbc64a04-d9ef-4d4e-9a07-e060e38b6fa8" />
 
 <details>
 
