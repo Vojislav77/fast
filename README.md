@@ -33,10 +33,11 @@
 
 **Keyboard Shortcuts**
 
-Shortcut	    Action
-Alt+Shift+F	    Show/Hide app (global)
-Ctrl+Shift+W	Quick log water
-Ctrl+Shift+E	Quick log weight
+| Shortcut | Action |
+| --- | --- |
+| Alt+Shift+F | Show/Hide app (global) |
+| Ctrl+Shift+W | Quick log water |
+| Ctrl+Shift+E | Quick log weight |
 
 
 **System Tray**
