@@ -43,11 +43,11 @@ Ctrl+Shift+E	Quick log weight
 
 Right-click the tray icon to access:
 
-• Show/Hide app
-• Quick log water/weight
-• View history
-• GitHub link
-• Quit
+- Show/Hide app
+- Quick log water/weight
+- View history
+- GitHub link
+- Quit
 
 **Screenshots**
 
@@ -55,10 +55,10 @@ Right-click the tray icon to access:
 
 **Tech Stack**
 
-• Electron - Desktop framework
-• Vanilla JavaScript - No frameworks needed
-• CSS Variables - Dark/Light theme
-• LocalStorage - Data persistence
+- Electron - Desktop framework
+- Vanilla JavaScript - No frameworks needed
+- CSS Variables - Dark/Light theme
+- LocalStorage - Data persistence
 
 **License**
 
@@ -74,7 +74,7 @@ MIT License - see LICENSE for details
 
 **Support**
 
-• Report Issue
-• GitHub Repository
+- Report Issue
+- GitHub Repository
 
 Made with ❤️ by Vojislav77
