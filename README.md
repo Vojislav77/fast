@@ -51,14 +51,9 @@ Right-click the tray icon to access:
 
 **Screenshots**
 
-<img width="542" height="1243" alt="fast-browser-1" src="https://github.com/user-attachments/assets/0fa35e94-5217-478f-80bf-11c0896fcefc" />
-<img width="502" height="707" alt="fast-browser-2" src="https://github.com/user-attachments/assets/e96fda09-fa7f-4bba-995d-998b93e41849" />
-<img width="524" height="671" alt="fast-browser-3" src="https://github.com/user-attachments/assets/3507ba6d-df13-43ea-bf67-06bdf823ccf7" />
-<img width="528" height="398" alt="fast-browser-4" src="https://github.com/user-attachments/assets/984bbb59-ec0c-4242-a5a1-9cf9f85b2a9d" />
-<img width="529" height="702" alt="fast-browser-5" src="https://github.com/user-attachments/assets/27ee5a20-a723-4e8f-81c0-933fa5c3be31" />
+<img width="542" height="1243" alt="fast-browser-1" src="https://github.com/user-attachments/assets/0fa35e94-5217-478f-80bf-11c0896fcefc" /><img width="502" height="707" alt="fast-browser-2" src="https://github.com/user-attachments/assets/e96fda09-fa7f-4bba-995d-998b93e41849" /><img width="524" height="671" alt="fast-browser-3" src="https://github.com/user-attachments/assets/3507ba6d-df13-43ea-bf67-06bdf823ccf7" /><img width="528" height="398" alt="fast-browser-4" src="https://github.com/user-attachments/assets/984bbb59-ec0c-4242-a5a1-9cf9f85b2a9d" /><img width="529" height="702" alt="fast-browser-5" src="https://github.com/user-attachments/assets/27ee5a20-a723-4e8f-81c0-933fa5c3be31" />
 
-<img width="823" height="1229" alt="fast-appimage-1" src="https://github.com/user-attachments/assets/bbc64a04-d9ef-4d4e-9a07-e060e38b6fa8" />
-<img width="340" height="312" alt="fast-appimage-2" src="https://github.com/user-attachments/assets/ea421cf9-604c-4601-9f54-ece202621b2a" />
+<img width="823" height="1229" alt="fast-appimage-1" src="https://github.com/user-attachments/assets/bbc64a04-d9ef-4d4e-9a07-e060e38b6fa8" /><img width="340" height="312" alt="fast-appimage-2" src="https://github.com/user-attachments/assets/ea421cf9-604c-4601-9f54-ece202621b2a" />
 
 
 **Tech Stack**
