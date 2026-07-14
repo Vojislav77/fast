@@ -73,7 +73,7 @@ Right-click the tray icon to access:
 
 **License**
 
-MIT License - see LICENSE for details
+MIT License - see [LICENSE](https://github.com/Vojislav77/fast/blob/main/LICENSE) for details
 
 **Contributing**
     
@@ -85,7 +85,7 @@ MIT License - see LICENSE for details
 
 **Support**
 
-- Report Issue
-- GitHub Repository
+- [Report Issue](https://github.com/Vojislav77/fast/issues)
+- [GitHub Repository](https://github.com/Vojislav77)
 
 Made with ❤️ by Vojislav77
