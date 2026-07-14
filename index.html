@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAST — Intermittent Fasting Tracker</title>
+<link rel="manifest" href="site.webmanifest">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="mask-icon" href="favicon.svg" color="#7c6bff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FAST">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="msapplication-TileColor" content="#0a0a0f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3d;
+    --accent: #7c6bff;
+    --accent2: #ff6b9d;
+    --accent3: #6bffd8;
+    --text: #f0eeff;
+    --text2: #8884aa;
+    --text3: #5a5678;
+    --success: #6bffd8;
+    --warning: #ffd06b;
+    --danger: #ff6b9d;
+    --ring: rgba(124,107,255,0.25);
+    --shadow: 0 4px 32px rgba(0,0,0,0.5);
+    --radius: 20px;
+    --radius-sm: 12px;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+  [data-theme="light"] {
+    --bg: #f4f3ff;
+    --surface: #ffffff;
+    --surface2: #ece9ff;
+    --border: #d4cfff;
+    --accent: #5b4af0;
+    --accent2: #e0306a;
+    --accent3: #00b894;
+    --text: #1a1530;
+    --text2: #5a527a;
+    --text3: #8a82b0;
+    --ring: rgba(91,74,240,0.18);
+    --shadow: 0 4px 24px rgba(91,74,240,0.1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-display);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background var(--transition), color var(--transition);
+  }
+
+  /* Focus styles for accessibility */
+  *:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* ── BG GRID ─────────────────────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  /* ── LAYOUT ──────────────────────────────────────────────── */
+  .app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 0 16px 100px; }
+
+  /* ── HEADER ──────────────────────────────────────────────── */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 0 12px;
+  }
+  .logo {
+    font-size: 22px; font-weight: 800; letter-spacing: 0.12em;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text2); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; transition: all var(--transition);
+  }
+  .icon-btn:hover { background: var(--surface2); color: var(--text); border-color: var(--accent); }
+  .icon-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .streak-badge {
+    display: flex; align-items: center; gap: 4px; padding: 6px 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; font-size: 13px; font-weight: 600; color: var(--warning);
+    font-family: var(--font-mono);
+  }
+
+  /* ── CARDS ───────────────────────────────────────────────── */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px;
+    box-shadow: var(--shadow); margin-bottom: 16px;
+    transition: background var(--transition), border-color var(--transition);
+    position: relative; overflow: hidden;
+  }
+  .card-label {
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--text3); margin-bottom: 16px; font-weight: 600;
+    font-family: var(--font-mono);
+  }
+
+  /* ── TIMER CARD ──────────────────────────────────────────── */
+  .timer-card { text-align: center; }
+  .timer-card::before {
+    content: '';
+    position: absolute; top: -60px; left: 50%; transform: translateX(-50%);
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    opacity: 0.08; pointer-events: none;
+  }
+  .protocol-selector {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 24px;
+  }
+  .proto-btn {
+    padding: 7px 14px; border-radius: 30px; font-size: 12px; font-weight: 600;
+    font-family: var(--font-mono); border: 1px solid var(--border);
+    background: transparent; color: var(--text2); cursor: pointer;
+    transition: all var(--transition);
+  }
+  .proto-btn.active {
+    background: var(--accent); border-color: var(--accent);
+    color: #fff; box-shadow: 0 0 16px var(--ring);
+  }
+  .proto-btn:not(.active):hover { border-color: var(--accent); color: var(--text); }
+  .proto-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Ring timer */
+  .ring-wrap { position: relative; width: 220px; height: 220px; margin: 0 auto 24px; }
+  .ring-svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+  .ring-bg { fill: none; stroke: var(--border); stroke-width: 8; }
+  .ring-fg {
+    fill: none; stroke-width: 8; stroke-linecap: round;
+    stroke: url(#ringGrad);
+    transition: stroke-dashoffset 1s linear;
+    filter: drop-shadow(0 0 8px var(--accent));
+  }
+  .ring-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .timer-time {
+    font-family: var(--font-mono); font-size: 38px; font-weight: 500;
+    letter-spacing: -0.02em; color: var(--text);
+    transition: color var(--transition);
+  }
+  .timer-phase {
+    font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--text3); margin-top: 4px; font-weight: 600;
+  }
+  .timer-phase.fasting { color: var(--accent); }
+  .timer-phase.eating { color: var(--accent3); }
+
+  /* Progress bar */
+  .progress-bar-wrap { background: var(--surface2); border-radius: 99px; height: 6px; margin-bottom: 20px; }
+  .progress-bar-fill {
+    height: 6px; border-radius: 99px; transition: width 1s linear;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    box-shadow: 0 0 8px var(--ring);
+  }
+  .progress-label { font-size: 11px; font-family: var(--font-mono); color: var(--text3); text-align: right; margin-bottom: 20px; }
+
+  /* Timer controls */
+  .timer-controls { display: flex; gap: 12px; justify-content: center; }
+  .btn {
+    padding: 14px 28px; border-radius: 50px; font-weight: 700;
+    font-family: var(--font-display); font-size: 14px; cursor: pointer;
+    border: none; transition: all var(--transition); letter-spacing: 0.05em;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; box-shadow: 0 4px 20px var(--ring);
+    flex: 1;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px var(--ring); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-ghost {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text2);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
+  .btn-sm { padding: 10px 20px; font-size: 13px; }
+  .btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Flex modal */
+  .flex-row { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .flex-row label { font-size: 12px; font-family: var(--font-mono); color: var(--text2); min-width: 80px; }
+  .flex-row input[type="number"] {
+    flex: 1; padding: 10px 14px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text); font-family: var(--font-mono); font-size: 15px;
+    outline: none; transition: border-color var(--transition);
+  }
+  .flex-row input:focus { border-color: var(--accent); }
+  .flex-row input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ── WATER CARD ──────────────────────────────────────────── */
+  .water-display { display: flex; align-items: baseline; gap: 8px; margin-bottom: 16px; }
+  .water-count { font-size: 52px; font-weight: 700; font-family: var(--font-mono); color: var(--accent3); line-height: 1; }
+  .water-unit { font-size: 14px; color: var(--text2); }
+  .water-goal { font-size: 12px; font-family: var(--font-mono); color: var(--text3); margin-bottom: 12px; }
+  .water-cups {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+  }
+  .cup {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--surface2); border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer; transition: all var(--transition);
+  }
+  .cup.filled { background: rgba(107,255,216,0.15); border-color: var(--accent3); }
+  .cup:focus-visible {
+    outline: 2px solid var(--accent3);
+    outline-offset: 2px;
+  }
+  .water-actions { display: flex; gap: 8px; }
+  .water-size-select {
+    flex: 1; padding: 10px 14px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text); font-family: var(--font-display); font-size: 13px;
+    outline: none; cursor: pointer;
+  }
+  .water-size-select:focus { border-color: var(--accent3); }
+  .water-size-select:focus-visible {
+    outline: 2px solid var(--accent3);
+    outline-offset: 2px;
+  }
+
+  /* ── WEIGHT CARD ─────────────────────────────────────────── */
+  .weight-entry { display: flex; gap: 10px; margin-bottom: 20px; }
+  .weight-input {
+    flex: 1; padding: 14px 16px; background: var(--surface2);
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text); font-family: var(--font-mono); font-size: 20px;
+    outline: none; transition: border-color var(--transition);
+  }
+  .weight-input:focus { border-color: var(--accent2); }
+  .weight-input:focus-visible {
+    outline: 2px solid var(--accent2);
+    outline-offset: 2px;
+  }
+  .weight-unit-toggle {
+    padding: 14px 16px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text2); cursor: pointer;
+    font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+    transition: all var(--transition);
+  }
+  .weight-unit-toggle:hover { border-color: var(--accent2); color: var(--text); }
+  .weight-unit-toggle:focus-visible {
+    outline: 2px solid var(--accent2);
+    outline-offset: 2px;
+  }
+
+  /* Chart */
+  .chart-wrap { position: relative; height: 120px; margin-bottom: 12px; }
+  .chart-svg { width: 100%; height: 100%; overflow: visible; }
+  .chart-line { fill: none; stroke: var(--accent2); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .chart-area { fill: url(#areaGrad); }
+  .chart-dot { fill: var(--accent2); filter: drop-shadow(0 0 4px var(--accent2)); }
+  .chart-label { font-family: var(--font-mono); font-size: 10px; fill: var(--text3); }
+  .chart-empty {
+    display: flex; align-items: center; justify-content: center;
+    height: 120px; color: var(--text3); font-size: 13px;
+    font-family: var(--font-mono); letter-spacing: 0.05em;
+  }
+
+  /* ── HISTORY CARD ────────────────────────────────────────── */
+  .session-list { display: flex; flex-direction: column; gap: 10px; }
+  .session-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: var(--surface2); border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+  .session-item-left { display: flex; flex-direction: column; gap: 2px; }
+  .session-date { font-size: 12px; color: var(--text3); font-family: var(--font-mono); }
+  .session-duration { font-size: 15px; font-weight: 600; font-family: var(--font-mono); }
+  .session-actions { display: flex; gap: 8px; align-items: center; }
+  .session-badge {
+    padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    font-family: var(--font-mono);
+  }
+  .badge-complete { background: rgba(107,255,216,0.15); color: var(--accent3); }
+  .badge-partial { background: rgba(255,208,107,0.15); color: var(--warning); }
+  .empty-state { text-align: center; padding: 32px 16px; color: var(--text3); font-size: 13px; font-family: var(--font-mono); }
+  .empty-state .empty-icon { font-size: 36px; margin-bottom: 8px; }
+
+  /* ── BOTTOM NAV ──────────────────────────────────────────── */
+  nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    background: var(--surface); border-top: 1px solid var(--border);
+    display: flex; z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    padding: 12px 4px 16px; cursor: pointer; transition: color var(--transition);
+    font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text3); border: none; background: transparent; font-family: var(--font-display);
+  }
+  .nav-item .nav-icon { font-size: 20px; margin-bottom: 4px; transition: transform var(--transition); }
+  .nav-item.active { color: var(--accent); }
+  .nav-item.active .nav-icon { transform: translateY(-2px); }
+  .nav-item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  /* ── PANELS ──────────────────────────────────────────────── */
+  .panel { display: none; animation: fadeIn 0.3s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── TOAST ───────────────────────────────────────────────── */
+  #toast-container {
+    position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+    z-index: 999; display: flex; flex-direction: column; gap: 8px;
+    pointer-events: none; width: calc(100% - 32px); max-width: 420px;
+  }
+  .toast {
+    padding: 14px 18px; border-radius: var(--radius-sm);
+    background: var(--surface); border: 1px solid var(--border);
+    box-shadow: var(--shadow); font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; gap: 10px;
+    animation: slideIn 0.3s ease, slideOut 0.3s ease 2.7s forwards;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .toast-success { border-color: var(--accent3); }
+  .toast-warning { border-color: var(--warning); }
+  .toast-info { border-color: var(--accent); }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideOut { from { opacity: 1; } to { opacity: 0; } }
+
+  /* ── MODAL ───────────────────────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    z-index: 200; display: flex; align-items: flex-end; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity var(--transition);
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0; padding: 28px 24px 40px;
+    width: 100%; max-width: 480px;
+    transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+  .modal-close {
+    position: absolute; top: 20px; right: 20px;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text2); cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-close:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .modal { position: relative; }
+
+  /* ── SETTINGS ────────────────────────────────────────────── */
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 0; border-bottom: 1px solid var(--border);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-label { font-size: 14px; font-weight: 600; }
+  .setting-desc { font-size: 11px; color: var(--text3); font-family: var(--font-mono); margin-top: 2px; }
+  .toggle-switch {
+    width: 44px; height: 24px; background: var(--surface2);
+    border-radius: 99px; border: 1px solid var(--border); cursor: pointer;
+    position: relative; transition: background var(--transition);
+    flex-shrink: 0;
+  }
+  .toggle-switch.on { background: var(--accent); border-color: var(--accent); }
+  .toggle-switch::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 16px; height: 16px; border-radius: 50%; background: #fff;
+    transition: transform var(--transition);
+  }
+  .toggle-switch.on::after { transform: translateX(20px); }
+  .toggle-switch:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ── SECTION TITLE ───────────────────────────────────────── */
+  .section-title { font-size: 18px; font-weight: 700; margin: 24px 0 12px; }
+
+  /* ── STAT ROW ────────────────────────────────────────────── */
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 16px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .stat-value { font-size: 24px; font-weight: 700; font-family: var(--font-mono); }
+  .stat-label { font-size: 10px; font-family: var(--font-mono); letter-spacing: 0.15em; text-transform: uppercase; color: var(--text3); }
+
+  /* ── PULSING DOT ─────────────────────────────────────────── */
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+    margin-right: 6px; vertical-align: middle;
+  }
+  .dot-fasting { background: var(--accent); animation: pulse 2s infinite; }
+  .dot-eating { background: var(--accent3); animation: pulse 2s infinite; }
+  .dot-idle { background: var(--text3); }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+    50% { box-shadow: 0 0 0 5px transparent; opacity: 0.7; }
+  }
+
+  /* ── RESPONSIVE ──────────────────────────────────────────── */
+  @media (max-width: 360px) {
+    .timer-time { font-size: 30px; }
+    .ring-wrap { width: 180px; height: 180px; }
+    .water-count { font-size: 42px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  /* Glowing accent on fasting active */
+  .ring-fg.eating { stroke: url(#ringGradEat); filter: drop-shadow(0 0 8px var(--accent3)); }
+
+  /* Goal reached highlight */
+  .goal-reached .water-count { color: var(--success); }
+  .goal-reached .water-goal { color: var(--success); }
+</style>
+</head>
+<body>
+
+<div id="toast-container" role="status" aria-live="polite"></div>
+
+<!-- FLEX MODAL -->
+<div class="modal-overlay" id="flexModal" role="dialog" aria-modal="true" aria-labelledby="flexModalTitle">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('flexModal')" aria-label="Close dialog">✕</button>
+    <div class="modal-title" id="flexModalTitle">Custom Window (FLEX)</div>
+    <div class="flex-row">
+      <label for="flexFast">Fast (hrs)</label>
+      <input type="number" id="flexFast" value="16" min="1" max="23" aria-label="Fasting hours">
+    </div>
+    <div class="flex-row">
+      <label for="flexEat">Eat (hrs)</label>
+      <input type="number" id="flexEat" value="8" min="1" max="23" aria-label="Eating hours">
+    </div>
+    <button class="btn btn-primary" onclick="applyFlex()" style="width:100%">Apply</button>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">FAST</div>
+    <div class="header-actions">
+      <div class="streak-badge" aria-label="Current streak">🔥 <span id="headerStreak">0</span></div>
+      <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme" id="themeBtn" aria-label="Toggle dark/light theme">🌙</button>
+      <button class="icon-btn" onclick="requestNotifPerm()" title="Notifications" id="notifBtn" aria-label="Enable notifications">🔔</button>
+    </div>
+  </header>
+
+  <!-- PANEL: TIMER -->
+  <div class="panel active" id="panel-timer" role="tabpanel" aria-label="Timer panel">
+
+    <div class="card timer-card">
+      <div class="card-label">Fasting Protocol</div>
+      <div class="protocol-selector" role="radiogroup" aria-label="Fasting protocol selection">
+        <button class="proto-btn active" data-proto="16/8" onclick="setProto(this,'16/8')" role="radio" aria-checked="true">16/8</button>
+        <button class="proto-btn" data-proto="18/6" onclick="setProto(this,'18/6')" role="radio" aria-checked="false">18/6</button>
+        <button class="proto-btn" data-proto="20/4" onclick="setProto(this,'20/4')" role="radio" aria-checked="false">20/4</button>
+        <button class="proto-btn" data-proto="OMAD" onclick="setProto(this,'OMAD')" role="radio" aria-checked="false">OMAD</button>
+        <button class="proto-btn" data-proto="FLEX" onclick="setProto(this,'FLEX')" role="radio" aria-checked="false">FLEX</button>
+      </div>
+
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 220 220" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#7c6bff"/>
+              <stop offset="100%" stop-color="#ff6baa"/>
+            </linearGradient>
+            <linearGradient id="ringGradEat" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#6bffd8"/>
+              <stop offset="100%" stop-color="#6bddff"/>
+            </linearGradient>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff6b9d" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#ff6b9d" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="110" cy="110" r="100"/>
+          <circle class="ring-fg" id="ringFg" cx="110" cy="110" r="100"
+            stroke-dasharray="628.3"
+            stroke-dashoffset="628.3"/>
+        </svg>
+        <div class="ring-center">
+          <div class="timer-time" id="timerDisplay" aria-live="polite">--:--:--</div>
+          <div class="timer-phase idle" id="timerPhase">Tap Start</div>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="progressBar">
+        <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">0% complete</div>
+
+      <div class="timer-controls">
+        <button class="btn btn-ghost btn-sm" id="resetBtn" onclick="resetTimer()">Reset</button>
+        <button class="btn btn-primary" id="startBtn" onclick="toggleTimer()">Start Fast</button>
+      </div>
+    </div>
+
+    <!-- Quick stats -->
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-label">Today's Water</div>
+        <div class="stat-value" id="dashWater" style="color:var(--accent3)">0</div>
+        <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">glasses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Today's Weight</div>
+        <div class="stat-value" id="dashWeight" style="color:var(--accent2)">—</div>
+        <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono)" id="dashWeightUnit">kg</div>
+      </div>
+    </div>
+
+    <!-- Completed Fasts Graph -->
+    <div class="card">
+      <div class="card-label">Fasting Activity</div>
+      <div id="fastsGraph"></div>
+    </div>
+
+  </div>
+
+  <!-- PANEL: WATER -->
+  <div class="panel" id="panel-water" role="tabpanel" aria-label="Water tracker panel">
+    <p class="section-title">Water Tracker</p>
+    <div class="card">
+      <div class="card-label">Today's Intake</div>
+      <div class="water-display" id="waterDisplay">
+        <div class="water-count" id="waterCount">0</div>
+        <div class="water-unit" id="waterUnitLabel">glasses</div>
+      </div>
+      <div class="water-goal" id="waterGoalLabel">Goal: 8 glasses / day</div>
+      <div class="water-cups" id="cupGrid" role="list" aria-label="Water cups"></div>
+      <div class="water-actions">
+        <select class="water-size-select" id="waterSizeSelect" aria-label="Water serving size">
+          <option value="glass">Glass (250 ml)</option>
+          <option value="bottle">Bottle (500 ml)</option>
+          <option value="large">Large (750 ml)</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="addWater()" style="flex-shrink:0">＋ Add</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-label">Today's Entries</div>
+      <div id="waterHistory"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-label">Goal Settings</div>
+      <div class="flex-row">
+        <label for="waterGoalInput">Daily goal</label>
+        <input type="number" id="waterGoalInput" value="8" min="1" max="30" aria-label="Daily water goal in glasses"
+          style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;color:var(--text);font-family:var(--font-mono);font-size:15px;outline:none;width:80px">
+        <span style="font-size:13px;color:var(--text2)">glasses</span>
+        <button class="btn btn-ghost btn-sm" onclick="saveWaterGoal()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: WEIGHT -->
+  <div class="panel" id="panel-weight" role="tabpanel" aria-label="Weight tracker panel">
+    <p class="section-title">Weight Log</p>
+    <div class="card">
+      <div class="card-label">Log Today's Weight</div>
+      <div class="weight-entry">
+        <input class="weight-input" type="number" id="weightInput" placeholder="0.0" step="0.1" aria-label="Weight value">
+        <button class="weight-unit-toggle" id="unitToggle" onclick="toggleUnit()" aria-label="Toggle weight unit">kg</button>
+        <button class="btn btn-primary btn-sm" onclick="logWeight()">Log</button>
+      </div>
+      <div id="weightChart">
+        <div class="chart-empty" id="weightChartEmpty">No weight data yet</div>
+        <div class="chart-wrap" id="weightChartWrap" style="display:none">
+          <svg class="chart-svg" id="weightSvg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-label">Recent Entries</div>
+      <div id="weightHistory"></div>
+    </div>
+  </div>
+
+  <!-- PANEL: HISTORY -->
+  <div class="panel" id="panel-history" role="tabpanel" aria-label="History panel">
+    <p class="section-title">Fast History</p>
+    <div class="card">
+      <div class="card-label">Completed Fasts</div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- PANEL: SETTINGS -->
+  <div class="panel" id="panel-settings" role="tabpanel" aria-label="Settings panel">
+    <p class="section-title">Settings</p>
+    <div class="card">
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Dark Mode</div>
+          <div class="setting-desc">Save screen brightness</div>
+        </div>
+        <div class="toggle-switch" id="darkModeToggle" onclick="toggleTheme()" role="switch" aria-checked="true" tabindex="0"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Water Reminders</div>
+          <div class="setting-desc">Every 2 hrs during eating window</div>
+        </div>
+        <div class="toggle-switch" id="waterReminderToggle" onclick="toggleSetting('waterReminders')" role="switch" aria-checked="false" tabindex="0"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Fast End Alert</div>
+          <div class="setting-desc">Notify when fasting window ends</div>
+        </div>
+        <div class="toggle-switch" id="fastEndToggle" onclick="toggleSetting('fastEndAlert')" role="switch" aria-checked="true" tabindex="0"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Eat Window Alert</div>
+          <div class="setting-desc">Notify when eating window ends</div>
+        </div>
+        <div class="toggle-switch" id="eatEndToggle" onclick="toggleSetting('eatEndAlert')" role="switch" aria-checked="true" tabindex="0"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-label">Data</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Clear All Data</div>
+          <div class="setting-desc">Permanently delete all progress</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="clearAllData()" style="border-color:var(--danger);color:var(--danger)" aria-label="Clear all data">Clear</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">App Version</div>
+          <div class="setting-desc">FAST v1.0.0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.app -->
+
+<!-- BOTTOM NAV -->
+<nav role="tablist" aria-label="Main navigation">
+  <button class="nav-item active" id="nav-timer" onclick="switchPanel('timer')" role="tab" aria-selected="true" aria-label="Timer">
+    <span class="nav-icon">⏱</span>Timer
+  </button>
+  <button class="nav-item" id="nav-water" onclick="switchPanel('water')" role="tab" aria-selected="false" aria-label="Water">
+    <span class="nav-icon">💧</span>Water
+  </button>
+  <button class="nav-item" id="nav-weight" onclick="switchPanel('weight')" role="tab" aria-selected="false" aria-label="Weight">
+    <span class="nav-icon">⚖️</span>Weight
+  </button>
+  <button class="nav-item" id="nav-history" onclick="switchPanel('history')" role="tab" aria-selected="false" aria-label="History">
+    <span class="nav-icon">📋</span>History
+  </button>
+  <button class="nav-item" id="nav-settings" onclick="switchPanel('settings')" role="tab" aria-selected="false" aria-label="Settings">
+    <span class="nav-icon">⚙️</span>Settings
+  </button>
+</nav>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════════════
+const CONSTANTS = {
+  MAX_HISTORY: 50,
+  WATER_GOAL_DEFAULT: 8,
+  RING_CIRCUMFERENCE: 628.3,
+  REMINDER_INTERVAL: 2 * 3600 * 1000,
+  STORE_KEY: 'fast_app_v1',
+};
+
+// ═══════════════════════════════════════════════════════
+// STATE & STORAGE
+// ═══════════════════════════════════════════════════════
+function loadStore() {
+  try {
+    const data = JSON.parse(localStorage.getItem(CONSTANTS.STORE_KEY));
+    return data ? mergeDefaults(data) : defaultStore();
+  } catch {
+    return defaultStore();
+  }
+}
+
+function mergeDefaults(data) {
+  const defaults = defaultStore();
+  // Deep merge to handle nested objects
+  for (const key in defaults) {
+    if (data[key] === undefined) {
+      data[key] = defaults[key];
+    } else if (typeof defaults[key] === 'object' && defaults[key] !== null && !Array.isArray(defaults[key])) {
+      for (const subKey in defaults[key]) {
+        if (data[key][subKey] === undefined) {
+          data[key][subKey] = defaults[key][subKey];
+        }
+      }
+    }
+  }
+  return data;
+}
+
+function defaultStore() {
+  return {
+    theme: 'dark',
+    protocol: '16/8',
+    flexFast: 16, flexEat: 8,
+    timer: { running: false, phase: 'idle', startTs: null, fastHours: 16, eatHours: 8, endTs: null },
+    water: { today: '', count: 0, goal: 8, size: 'glass', log: [] },
+    weight: { unit: 'kg', entries: [] },
+    history: [],
+    streak: 0, lastFastDate: null,
+    settings: { waterReminders: false, fastEndAlert: true, eatEndAlert: true },
+  };
+}
+
+function saveStore() { localStorage.setItem(CONSTANTS.STORE_KEY, JSON.stringify(state)); }
+
+let state = loadStore();
+
+// ═══════════════════════════════════════════════════════
+// TIMER ENGINE
+// ═══════════════════════════════════════════════════════
+let timerRAF = null;
+let timerInterval = null;
+let waterReminderTimeout = null;
+let notifScheduled = {};
+
+const PROTOCOLS = {
+  '16/8': [16, 8],
+  '18/6': [18, 6],
+  '20/4': [20, 4],
+  'OMAD': [23, 1],
+  'FLEX': null,
+};
+
+function getProtocolHours(proto) {
+  if (proto === 'FLEX') return [state.flexFast, state.flexEat];
+  return PROTOCOLS[proto];
+}
+
+function setProto(btn, proto) {
+  if (state.timer.running) { showToast('Stop the current fast first!', 'warning'); return; }
+  
+  // Update UI
+  document.querySelectorAll('.proto-btn').forEach(b => {
+    b.classList.remove('active');
+    b.setAttribute('aria-checked', 'false');
+  });
+  btn.classList.add('active');
+  btn.setAttribute('aria-checked', 'true');
+  
+  state.protocol = proto;
+  if (proto === 'FLEX') { openModal('flexModal'); }
+  else {
+    const [f, e] = getProtocolHours(proto);
+    state.timer.fastHours = f; state.timer.eatHours = e;
+    saveStore();
+  }
+  resetDisplay();
+}
+
+function toggleTimer() {
+  if (!state.timer.running) startTimer();
+  else stopTimer();
+}
+
+function startTimer() {
+  const now = Date.now();
+  state.timer.running = true;
+  state.timer.phase = 'fasting';
+  if (!state.timer.startTs) state.timer.startTs = now;
+  state.timer.fastHours = getProtocolHours(state.protocol)[0];
+  state.timer.eatHours = getProtocolHours(state.protocol)[1];
+  // Calculate end timestamp
+  const fastMs = state.timer.fastHours * 3600 * 1000;
+  state.timer.endTs = state.timer.startTs + fastMs;
+  saveStore();
+  
+  const startBtn = document.getElementById('startBtn');
+  startBtn.textContent = 'Stop Fast';
+  startBtn.style.background = 'linear-gradient(135deg,#ff6b9d,#ff9f6b)';
+  
+  scheduleNotifications();
+  scheduleWaterReminder();
+  startTimerLoop();
+  tickTimer();
+  showToast('🚀 Fast started! Stay strong.', 'info');
+}
+
+function stopTimer() {
+  const now = Date.now();
+  const elapsed = Math.floor((now - state.timer.startTs) / 1000);
+  const targetSecs = state.timer.fastHours * 3600;
+  const complete = elapsed >= targetSecs;
+  
+  // Save to history
+  state.history.unshift({
+    date: new Date(state.timer.startTs).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'}),
+    duration: fmtDuration(elapsed),
+    protocol: state.protocol,
+    complete,
+    ts: state.timer.startTs,
+  });
+  
+  if (state.history.length > CONSTANTS.MAX_HISTORY) state.history.pop();
+  
+  // Streak
+  updateStreak(complete);
+  resetTimerState();
+  
+  const msg = complete ? '🎉 Fast complete! Great work.' : '⚠️ Fast ended early.';
+  showToast(msg, complete ? 'success' : 'warning');
+  
+  renderHistory();
+  renderFastsGraph();
+}
+
+function resetTimer() {
+  if (state.timer.running) { stopTimer(); return; }
+  resetTimerState();
+  showToast('Timer reset.', 'info');
+}
+
+function resetTimerState() {
+  stopTimerLoop();
+  clearTimeout(waterReminderTimeout); waterReminderTimeout = null;
+  Object.values(notifScheduled).forEach(t => clearTimeout(t));
+  notifScheduled = {};
+  state.timer = { 
+    running: false, 
+    phase: 'idle', 
+    startTs: null, 
+    endTs: null,
+    fastHours: getProtocolHours(state.protocol)[0],
+    eatHours: getProtocolHours(state.protocol)[1] 
+  };
+  saveStore();
+  resetDisplay();
+}
+
+function resetDisplay() {
+  document.getElementById('timerDisplay').textContent = '--:--:--';
+  const ph = document.getElementById('timerPhase');
+  ph.textContent = 'Tap Start'; ph.className = 'timer-phase idle';
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('progressLabel').textContent = '0% complete';
+  document.getElementById('ringFg').style.strokeDashoffset = CONSTANTS.RING_CIRCUMFERENCE;
+  document.getElementById('ringFg').classList.remove('eating');
+  
+  const startBtn = document.getElementById('startBtn');
+  startBtn.textContent = 'Start Fast';
+  startBtn.style.background = '';
+  
+  // Update progress bar ARIA
+  updateProgressBarAria(0);
+}
+
+function startTimerLoop() {
+  if (timerRAF) return;
+  tickTimer(); // Initial tick
+  timerInterval = setInterval(tickTimer, 1000);
+}
+
+function stopTimerLoop() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  if (timerRAF) {
+    cancelAnimationFrame(timerRAF);
+    timerRAF = null;
+  }
+}
+
+function tickTimer() {
+  if (!state.timer.startTs || !state.timer.endTs) return;
+  
+  const now = Date.now();
+  const fastSecs = state.timer.fastHours * 3600;
+  const eatSecs = state.timer.eatHours * 3600;
+  const totalSecs = fastSecs + eatSecs;
+  const elapsed = Math.floor((now - state.timer.startTs) / 1000);
+  
+  // Check if timer is complete
+  if (elapsed >= totalSecs) {
+    stopTimer();
+    return;
+  }
+  
+  let remaining, phase, progress, totalPhase;
+  if (elapsed < fastSecs) {
+    phase = 'fasting';
+    remaining = fastSecs - elapsed;
+    progress = elapsed / fastSecs;
+    totalPhase = fastSecs;
+  } else {
+    phase = 'eating';
+    remaining = totalSecs - elapsed;
+    progress = (elapsed - fastSecs) / eatSecs;
+    totalPhase = eatSecs;
+  }
+  
+  state.timer.phase = phase;
+  
+  // Update display
+  document.getElementById('timerDisplay').textContent = fmtSeconds(remaining);
+  const ph = document.getElementById('timerPhase');
+  ph.textContent = phase === 'fasting' ? '🔒 Fasting Window' : '🍽 Eating Window';
+  ph.className = `timer-phase ${phase}`;
+  
+  const pct = Math.round(Math.min(progress * 100, 100));
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${pct}% complete`;
+  
+  // Update progress bar ARIA
+  updateProgressBarAria(pct);
+  
+  // Ring animation
+  const offset = CONSTANTS.RING_CIRCUMFERENCE * (1 - progress);
+  const ring = document.getElementById('ringFg');
+  ring.style.strokeDashoffset = Math.max(0, offset);
+  ring.classList.toggle('eating', phase === 'eating');
+}
+
+function updateProgressBarAria(value) {
+  const bar = document.getElementById('progressBar');
+  if (bar) {
+    bar.setAttribute('aria-valuenow', value);
+  }
+}
+
+function updateStreak(complete) {
+  if (!complete) return;
+  const today = new Date().toDateString();
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (state.lastFastDate === yesterday) state.streak++;
+  else if (state.lastFastDate !== today) state.streak = 1;
+  state.lastFastDate = today;
+  saveStore();
+  document.getElementById('headerStreak').textContent = state.streak;
+}
+
+// ═══════════════════════════════════════════════════════
+// WATER
+// ═══════════════════════════════════════════════════════
+function getTodayKey() { return new Date().toDateString(); }
+
+function getWaterToday() {
+  const today = getTodayKey();
+  if (state.water.today !== today) {
+    state.water.today = today;
+    state.water.count = 0;
+    saveStore();
+  }
+  // Recalculate count from log entries
+  const todayEntries = state.water.log.filter(e => e.date === today);
+  state.water.count = todayEntries.length;
+  return state.water.count;
+}
+
+function addWater() {
+  const size = document.getElementById('waterSizeSelect').value;
+  state.water.size = size;
+  state.water.log.push({ ts: Date.now(), size, date: getTodayKey() });
+  saveStore();
+  renderWater();
+  updateDashWater();
+  
+  const count = getWaterToday();
+  // Haptic feedback
+  if (navigator.vibrate) navigator.vibrate(10);
+  
+  showToast('💧 Water logged!', 'success');
+  if (count >= state.water.goal) {
+    showToast(`🎉 Daily goal reached! ${state.water.goal} glasses done.`, 'success');
+  }
+}
+
+function renderWater() {
+  const count = getWaterToday();
+  const goal = state.water.goal;
+  
+  document.getElementById('waterCount').textContent = count;
+  document.getElementById('waterGoalLabel').textContent = `Goal: ${goal} glasses / day`;
+  
+  // Highlight if goal reached
+  const display = document.getElementById('waterDisplay');
+  display.classList.toggle('goal-reached', count >= goal);
+  
+  const grid = document.getElementById('cupGrid');
+  grid.innerHTML = '';
+  const totalCups = Math.max(goal, count);
+  
+  for (let i = 0; i < totalCups; i++) {
+    const cup = document.createElement('div');
+    cup.className = 'cup' + (i < count ? ' filled' : '');
+    cup.textContent = '🥛';
+    cup.title = `Glass ${i+1}`;
+    cup.setAttribute('role', 'listitem');
+    if (i < count) {
+      cup.setAttribute('aria-label', `Glass ${i+1} filled`);
+    } else {
+      cup.setAttribute('aria-label', `Glass ${i+1} empty`);
+    }
+    grid.appendChild(cup);
+  }
+  
+  document.getElementById('waterGoalInput').value = goal;
+  renderWaterHistory();
+}
+
+function renderWaterHistory() {
+  const today = getTodayKey();
+  const todayEntries = state.water.log.filter(e => e.date === today);
+  const histEl = document.getElementById('waterHistory');
+  
+  if (todayEntries.length === 0) {
+    histEl.innerHTML = '<div class="empty-state" style="padding:16px;text-align:center;font-size:13px;">No entries today</div>';
+    return;
+  }
+  
+  histEl.innerHTML = todayEntries.map((e, index) => {
+    const time = new Date(e.ts).toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
+    const sizeText = e.size === 'glass' ? 'Glass (250ml)' : e.size === 'bottle' ? 'Bottle (500ml)' : 'Large (750ml)';
+    return `
+      <div class="session-item">
+        <div class="session-item-left">
+          <div class="session-date">${time}</div>
+          <div class="session-duration">${sizeText}</div>
+        </div>
+        <div class="session-actions">
+          <button class="icon-btn" onclick="editWaterEntry(${index})" aria-label="Edit water entry">✏️</button>
+          <button class="icon-btn" onclick="removeWaterEntry(${index})" aria-label="Remove water entry">🗑️</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function saveWaterGoal() {
+  const g = parseInt(document.getElementById('waterGoalInput').value) || 8;
+  if (g < 1) { showToast('Goal must be at least 1', 'warning'); return; }
+  state.water.goal = Math.min(g, 30);
+  saveStore();
+  renderWater();
+  showToast('Goal saved!', 'success');
+}
+
+function updateDashWater() {
+  document.getElementById('dashWater').textContent = getWaterToday();
+}
+
+// ═══════════════════════════════════════════════════════
+// EDIT/REMOVE FUNCTIONS
+// ═══════════════════════════════════════════════════════
+function editWaterEntry(index) {
+  const today = getTodayKey();
+  const todayEntries = state.water.log.filter(e => e.date === today);
+  const entry = todayEntries[index];
+  if (!entry) return;
+
+  const newSize = prompt('Edit water size (glass, bottle, large):', entry.size);
+  if (!newSize || !['glass', 'bottle', 'large'].includes(newSize.toLowerCase())) return;
+
+  entry.size = newSize.toLowerCase();
+  saveStore();
+  renderWater();
+  updateDashWater();
+  showToast('Water entry updated!', 'success');
+}
+
+function removeWaterEntry(index) {
+  if (!confirm('Remove this water entry?')) return;
+
+  const today = getTodayKey();
+  const todayEntries = state.water.log.filter(e => e.date === today);
+  const entry = todayEntries[index];
+  if (!entry) return;
+
+  const realIndex = state.water.log.indexOf(entry);
+  if (realIndex > -1) {
+    state.water.log.splice(realIndex, 1);
+  }
+  saveStore();
+  renderWater();
+  updateDashWater();
+  showToast('Water entry removed!', 'info');
+}
+
+function editWeightEntry(index) {
+  const entry = state.weight.entries[index];
+  if (!entry) return;
+
+  const newValue = parseFloat(prompt('Edit weight:', entry.value));
+  if (!newValue || newValue <= 0) return;
+
+  entry.value = newValue;
+  saveStore();
+  renderWeight();
+  updateDashWeight();
+  showToast('Weight entry updated!', 'success');
+}
+
+function removeWeightEntry(index) {
+  if (!confirm('Remove this weight entry?')) return;
+
+  state.weight.entries.splice(index, 1);
+  saveStore();
+  renderWeight();
+  updateDashWeight();
+  showToast('Weight entry removed!', 'info');
+}
+
+function editHistoryEntry(index) {
+  const entry = state.history[index];
+  if (!entry) return;
+
+  const newDurationInput = prompt('Edit duration (e.g., "2h", "2h 30m", or "45m"):', entry.duration);
+  if (!newDurationInput) return;
+
+  const normalizedDuration = parseDurationInput(newDurationInput);
+  if (!normalizedDuration) {
+    showToast('Invalid duration format. Use "Xh", "Xh Ym", or "Ym".', 'warning');
+    return;
+  }
+
+  entry.duration = normalizedDuration;
+  saveStore();
+  renderHistory();
+  renderFastsGraph();
+  showToast('History entry updated!', 'success');
+}
+
+function removeHistoryEntry(index) {
+  if (!confirm('Remove this fasting session?')) return;
+
+  state.history.splice(index, 1);
+  saveStore();
+  renderHistory();
+  renderFastsGraph();
+  showToast('History entry removed!', 'info');
+}
+
+function toggleComplete(index) {
+  const entry = state.history[index];
+  if (!entry) return;
+
+  entry.complete = !entry.complete;
+  saveStore();
+  renderHistory();
+  renderFastsGraph();
+  showToast('Fast status updated!', 'success');
+}
+
+// ═══════════════════════════════════════════════════════
+// WEIGHT
+// ═══════════════════════════════════════════════════════
+function toggleUnit() {
+  state.weight.unit = state.weight.unit === 'kg' ? 'lbs' : 'kg';
+  document.getElementById('unitToggle').textContent = state.weight.unit;
+  document.getElementById('dashWeightUnit').textContent = state.weight.unit;
+  saveStore();
+}
+
+function logWeight() {
+  const val = parseFloat(document.getElementById('weightInput').value);
+  if (!val || val <= 0) { showToast('Enter a valid weight.', 'warning'); return; }
+  
+  const today = getTodayKey();
+  // Replace today's entry if exists
+  state.weight.entries = state.weight.entries.filter(e => e.date !== today);
+  state.weight.entries.push({ date: today, value: val, unit: state.weight.unit });
+  state.weight.entries.sort((a, b) => new Date(a.date) - new Date(b.date));
+  
+  if (state.weight.entries.length > 60) state.weight.entries.shift();
+  saveStore();
+  
+  document.getElementById('weightInput').value = '';
+  renderWeight();
+  updateDashWeight();
+  
+  if (navigator.vibrate) navigator.vibrate(10);
+  showToast(`⚖️ Weight logged: ${val} ${state.weight.unit}`, 'success');
+}
+
+function renderWeight() {
+  const entries = state.weight.entries.slice(-14);
+  const histEl = document.getElementById('weightHistory');
+  
+  if (entries.length === 0) {
+    document.getElementById('weightChartEmpty').style.display = 'flex';
+    document.getElementById('weightChartWrap').style.display = 'none';
+    histEl.innerHTML = '<div class="empty-state"><div class="empty-icon">⚖️</div>No entries yet. Log your first weight!</div>';
+    return;
+  }
+  
+  document.getElementById('weightChartEmpty').style.display = 'none';
+  document.getElementById('weightChartWrap').style.display = 'block';
+  drawWeightChart(entries);
+  
+  // History list (most recent first)
+  const sorted = [...entries].reverse().slice(0, 7);
+  histEl.innerHTML = sorted.map((e, i) => {
+    const originalIndex = entries.length - 1 - i;
+    return `
+    <div class="session-item">
+      <div class="session-item-left">
+        <div class="session-date">${e.date}</div>
+        <div class="session-duration">${e.value} ${e.unit}</div>
+      </div>
+      <div class="session-actions">
+        <button class="icon-btn" onclick="editWeightEntry(${originalIndex})" aria-label="Edit weight entry">✏️</button>
+        <button class="icon-btn" onclick="removeWeightEntry(${originalIndex})" aria-label="Remove weight entry">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function drawWeightChart(entries) {
+  const svg = document.getElementById('weightSvg');
+  if (entries.length < 2) { 
+    svg.innerHTML = '<text x="200" y="60" text-anchor="middle" fill="var(--text3)" font-size="12">Add more data to see trends</text>';
+    return; 
+  }
+  
+  const W = 400, H = 100, pad = 20;
+  const vals = entries.map(e => e.value);
+  const min = Math.min(...vals) - 1, max = Math.max(...vals) + 1;
+  const xs = entries.map((_, i) => pad + (i / (entries.length - 1)) * (W - 2 * pad));
+  const ys = vals.map(v => H - pad - ((v - min) / (max - min)) * (H - 2 * pad));
+
+  const pathD = xs.map((x, i) => (i === 0 ? `M${x},${ys[i]}` : `L${x},${ys[i]}`)).join(' ');
+  const areaD = pathD + ` L${xs[xs.length-1]},${H} L${xs[0]},${H} Z`;
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="areaGrad2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ff6b9d" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#ff6b9d" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="${areaD}" fill="url(#areaGrad2)"/>
+    <path d="${pathD}" class="chart-line"/>
+    ${xs.map((x, i) => `<circle cx="${x}" cy="${ys[i]}" r="4" class="chart-dot"/>`).join('')}
+    ${entries.length <= 7 ? xs.map((x, i) => `<text x="${x}" y="${H+2}" text-anchor="middle" class="chart-label">${vals[i]}</text>`).join('') : ''}
+  `;
+}
+
+function updateDashWeight() {
+  const entries = state.weight.entries;
+  if (entries.length === 0) { document.getElementById('dashWeight').textContent = '—'; return; }
+  const latest = entries[entries.length - 1];
+  document.getElementById('dashWeight').textContent = latest.value;
+  document.getElementById('dashWeightUnit').textContent = latest.unit;
+}
+
+// ═══════════════════════════════════════════════════════
+// HISTORY
+// ═══════════════════════════════════════════════════════
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (state.history.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div>No fasting sessions yet.<br>Start your first fast!</div>';
+    return;
+  }
+  list.innerHTML = state.history.slice(0, 20).map((s, index) => `
+    <div class="session-item">
+      <div class="session-item-left">
+        <div class="session-date">${s.date} · ${s.protocol}</div>
+        <div class="session-duration">${s.duration}</div>
+      </div>
+      <div class="session-actions">
+        <button class="icon-btn" onclick="toggleComplete(${index})" aria-label="Toggle fast completion status">${s.complete ? '✓' : '⚡'}</button>
+        <button class="icon-btn" onclick="editHistoryEntry(${index})" aria-label="Edit history entry">✏️</button>
+        <button class="icon-btn" onclick="removeHistoryEntry(${index})" aria-label="Remove history entry">🗑️</button>
+        <div class="session-badge ${s.complete ? 'badge-complete' : 'badge-partial'}">${s.complete ? '✓ Done' : '⚡ Partial'}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// FASTS GRAPH
+// ═══════════════════════════════════════════════════════
+function parseDuration(dur) {
+  let match = dur.match(/(\d+)h\s*(\d+)?m?/);
+  if (match) {
+    const h = parseInt(match[1]) || 0;
+    const m = parseInt(match[2]) || 0;
+    return h * 60 + m;
+  }
+  match = dur.match(/(\d+)m/);
+  if (match) {
+    return parseInt(match[1]);
+  }
+  return 0;
+}
+
+function parseDurationInput(input) {
+  input = input.trim();
+  let match = input.match(/^(\d+)h\s*(\d+)?m?$/);
+  if (match) {
+    const h = parseInt(match[1]);
+    const m = match[2] ? parseInt(match[2]) : 0;
+    return `${h}h ${m}m`;
+  }
+  match = input.match(/^(\d+)m$/);
+  if (match) {
+    return `${parseInt(match[1])}m`;
+  }
+  return null;
+}
+
+function formatDuration(totalMinutes) {
+  const h = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  if (h > 0 && m > 0) return `${h}h ${m}m`;
+  if (h > 0) return `${h}h`;
+  return `${m}m`;
+}
+
+function renderFastsGraph() {
+  const graphEl = document.getElementById('fastsGraph');
+  
+  // Get last 7 days
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const days = [];
+  
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    days.push(d);
+  }
+  
+  // Count fasting time per day
+  const dayTotals = [];
+  days.forEach(day => {
+    let total = 0;
+    if (state.history) {
+      state.history.forEach(h => {
+        if (h.ts) {
+          const entryDate = new Date(h.ts);
+          entryDate.setHours(0, 0, 0, 0);
+          
+          if (entryDate.getTime() === day.getTime()) {
+            const dur = parseDuration(h.duration);
+            if (dur > 0) {
+              total += dur;
+            }
+          }
+        }
+      });
+    }
+    dayTotals.push(total);
+  });
+  
+  // Check if there's real data
+  const hasRealData = dayTotals.some(t => t > 0);
+  let displayTotals = dayTotals;
+  let isSample = false;
+
+  if (!hasRealData) {
+    isSample = true;
+    displayTotals = [0, 0, 0, 0, 480, 720, 240];
+  }
+
+  const maxTotal = Math.max(...displayTotals, 1);
+  
+  // Build SVG chart
+  const width = 280;
+  const height = 140;
+  const barWidth = width / 7;
+  const padding = 20;
+  let svg = `<svg width="${width + padding * 2}" height="${height}" style="display:block;margin:0 auto;" aria-label="Fasting activity chart">`;
+  
+  days.forEach((day, i) => {
+    const total = displayTotals[i];
+    const barH = total > 0 ? (total / maxTotal) * 80 : 0;
+    const x = padding + i * barWidth + (barWidth - 20) / 2;
+    const y = height - barH - 25;
+    const dayLabel = day.toLocaleDateString('en', {weekday:'short'});
+    
+    svg += `<rect x="${x - 8}" y="${y}" width="16" height="${barH}" fill="#7c6bff" rx="2"/>`;
+    svg += `<text x="${x}" y="${height-5}" text-anchor="middle" font-size="10" fill="var(--text3)">${dayLabel}</text>`;
+    
+    if (total > 0) {
+      svg += `<text x="${x}" y="${y-8}" text-anchor="middle" font-size="11" fill="var(--text)" font-weight="bold">${formatDuration(total)}</text>`;
+    }
+  });
+  
+  svg += '</svg>';
+  
+  if (isSample) {
+    svg += '<div style="text-align:center;font-size:12px;color:var(--text3);margin-top:8px;">Sample data - complete some fasts to see your activity</div>';
+  }
+  
+  graphEl.innerHTML = svg;
+}
+
+// ═══════════════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════════════
+function requestNotifPerm() {
+  if (!('Notification' in window)) { 
+    showToast('Notifications not supported.', 'warning'); 
+    return; 
+  }
+  
+  if (Notification.permission === 'granted') {
+    showToast('🔔 Notifications already enabled!', 'success');
+    document.getElementById('notifBtn').textContent = '🔔';
+    return;
+  }
+  
+  Notification.requestPermission().then(p => {
+    if (p === 'granted') { 
+      showToast('🔔 Notifications enabled!', 'success'); 
+      document.getElementById('notifBtn').textContent = '🔔';
+    } else {
+      showToast('Notifications blocked. Please enable in browser settings.', 'warning');
+    }
+  });
+}
+
+function sendNotif(title, body) {
+  if (Notification.permission === 'granted') {
+    try { 
+      const notif = new Notification(title, { body, icon: 'favicon.svg' });
+      setTimeout(() => notif.close(), 5000);
+    } catch {}
+  }
+  showToast(`${title}: ${body}`, 'info');
+}
+
+function scheduleNotifications() {
+  if (!state.timer.startTs) return;
+  const fastMs = state.timer.fastHours * 3600 * 1000;
+  const eatMs = state.timer.eatHours * 3600 * 1000;
+  const now = Date.now();
+  const fastEnd = state.timer.startTs + fastMs;
+  const eatEnd = fastEnd + eatMs;
+
+  if (state.settings.fastEndAlert && fastEnd > now && !notifScheduled.fastEnd) {
+    notifScheduled.fastEnd = setTimeout(() => {
+      sendNotif('🎉 Fast Complete!', 'Your fasting window is over. Time to eat!');
+    }, fastEnd - now);
+  }
+  if (state.settings.eatEndAlert && eatEnd > now && !notifScheduled.eatEnd) {
+    notifScheduled.eatEnd = setTimeout(() => {
+      sendNotif('🔒 Eating Window Closed', 'Your eating window is over. Begin fasting!');
+    }, eatEnd - now);
+  }
+}
+
+function scheduleWaterReminder() {
+  if (!state.settings.waterReminders || !state.timer.running) return;
+  waterReminderTimeout = setTimeout(() => {
+    if (state.timer.running && state.timer.phase === 'eating') {
+      sendNotif('💧 Water Reminder', 'Remember to drink water and stay hydrated!');
+    }
+    if (state.timer.running) scheduleWaterReminder();
+  }, CONSTANTS.REMINDER_INTERVAL);
+}
+
+// ═══════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════
+function toggleSetting(key) {
+  state.settings[key] = !state.settings[key];
+  renderSettings();
+  saveStore();
+  showToast(`${key.replace(/([A-Z])/g, ' $1')} ${state.settings[key] ? 'on' : 'off'}.`, 'info');
+  
+  if (key === 'waterReminders' && state.settings[key] && state.timer.running) {
+    scheduleWaterReminder();
+  }
+}
+
+function renderSettings() {
+  const mapping = {
+    waterReminders: 'waterReminderToggle',
+    fastEndAlert: 'fastEndToggle',
+    eatEndAlert: 'eatEndToggle'
+  };
+  
+  Object.keys(mapping).forEach(k => {
+    const el = document.getElementById(mapping[k]);
+    if (el) {
+      const isOn = state.settings[k];
+      el.className = 'toggle-switch' + (isOn ? ' on' : '');
+      el.setAttribute('aria-checked', isOn ? 'true' : 'false');
+    }
+  });
+}
+
+function clearAllData() {
+  if (!confirm('Delete ALL data? This cannot be undone.')) return;
+  localStorage.removeItem(CONSTANTS.STORE_KEY);
+  state = defaultStore();
+  location.reload();
+}
+
+// ═══════════════════════════════════════════════════════
+// THEME
+// ═══════════════════════════════════════════════════════
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  saveStore();
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  const isDark = state.theme === 'dark';
+  document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
+  const tog = document.getElementById('darkModeToggle');
+  tog.className = 'toggle-switch' + (isDark ? ' on' : '');
+  tog.setAttribute('aria-checked', isDark ? 'true' : 'false');
+}
+
+// ═══════════════════════════════════════════════════════
+// PANEL NAV
+// ═══════════════════════════════════════════════════════
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.remove('active');
+    n.setAttribute('aria-selected', 'false');
+  });
+  
+  const panel = document.getElementById('panel-' + name);
+  const nav = document.getElementById('nav-' + name);
+  
+  if (panel) panel.classList.add('active');
+  if (nav) {
+    nav.classList.add('active');
+    nav.setAttribute('aria-selected', 'true');
+  }
+  
+  // Render content based on panel
+  if (name === 'history') renderHistory();
+  if (name === 'weight') renderWeight();
+  if (name === 'water') renderWater();
+}
+
+// ═══════════════════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════════════════
+function openModal(id) { 
+  document.getElementById(id).classList.add('open'); 
+}
+
+function closeModal(id) { 
+  document.getElementById(id).classList.remove('open'); 
+}
+
+function applyFlex() {
+  const f = parseInt(document.getElementById('flexFast').value) || 16;
+  const e = parseInt(document.getElementById('flexEat').value) || 8;
+  
+  // Validation
+  if (f < 1 || f > 23) { showToast('Fasting hours must be between 1 and 23', 'warning'); return; }
+  if (e < 1 || e > 23) { showToast('Eating hours must be between 1 and 23', 'warning'); return; }
+  if (f + e > 24) { showToast('Total hours cannot exceed 24', 'warning'); return; }
+  
+  state.flexFast = f; 
+  state.flexEat = e;
+  state.timer.fastHours = f; 
+  state.timer.eatHours = e;
+  saveStore(); 
+  closeModal('flexModal');
+  showToast(`FLEX: ${f}h fast / ${e}h eat`, 'success');
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  const icons = { success:'✅', warning:'⚠️', info:'ℹ️' };
+  t.className = `toast toast-${type}`;
+  t.innerHTML = `<span>${icons[type]||''}</span>${msg}`;
+  
+  // Click to dismiss
+  t.addEventListener('click', () => t.remove());
+  
+  container.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+function fmtSeconds(s) {
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return `${pad(h)}:${pad(m)}:${pad(sec)}`;
+}
+
+function fmtDuration(s) {
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+function pad(n) { return String(n).padStart(2, '0'); }
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+function init() {
+  // Apply theme
+  applyTheme();
+  renderSettings();
+  
+  // Render all sections
+  renderWater();
+  renderWeight();
+  renderHistory();
+  renderFastsGraph();
+  
+  // Update dashboards
+  updateDashWater();
+  updateDashWeight();
+  
+  // Update UI elements
+  document.getElementById('headerStreak').textContent = state.streak;
+  document.getElementById('unitToggle').textContent = state.weight.unit;
+  document.getElementById('dashWeightUnit').textContent = state.weight.unit;
+  document.getElementById('waterSizeSelect').value = state.water.size || 'glass';
+
+  // Restore active protocol button
+  document.querySelectorAll('.proto-btn').forEach(b => {
+    const isActive = b.dataset.proto === state.protocol;
+    b.classList.toggle('active', isActive);
+    b.setAttribute('aria-checked', isActive ? 'true' : 'false');
+  });
+
+  // If timer was running, resume
+  if (state.timer.running && state.timer.startTs) {
+    // Check if timer should have expired
+    const now = Date.now();
+    const totalMs = (state.timer.fastHours + state.timer.eatHours) * 3600 * 1000;
+    if (now - state.timer.startTs >= totalMs) {
+      // Timer expired, stop it
+      state.timer.running = false;
+      saveStore();
+      resetDisplay();
+    } else {
+      document.getElementById('startBtn').textContent = 'Stop Fast';
+      document.getElementById('startBtn').style.background = 'linear-gradient(135deg,#ff6b9d,#ff9f6b)';
+      scheduleNotifications();
+      startTimerLoop();
+      tickTimer();
+    }
+  }
+
+  // Close modals on backdrop click
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { 
+      if (e.target === m) m.classList.remove('open'); 
+    });
+  });
+  
+  // Check notification permission on load
+  if ('Notification' in window && Notification.permission === 'granted') {
+    document.getElementById('notifBtn').textContent = '🔔';
+  }
+}
+
+// Run init when DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
