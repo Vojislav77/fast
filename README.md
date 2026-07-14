@@ -52,6 +52,7 @@ Right-click the tray icon to access:
 
 
 <details>
+
 <summary>Screenshots</summary>
 
 ### WebApp
@@ -59,6 +60,7 @@ Right-click the tray icon to access:
 
 ### AppImage
 <img width="823" height="1229" alt="fast-appimage-1" src="https://github.com/user-attachments/assets/bbc64a04-d9ef-4d4e-9a07-e060e38b6fa8" /><img width="340" height="312" alt="fast-appimage-2" src="https://github.com/user-attachments/assets/ea421cf9-604c-4601-9f54-ece202621b2a" />
+
 </details>
 
 
