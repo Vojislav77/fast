@@ -42,26 +42,30 @@ Ctrl+Shift+E	Quick log weight
 **System Tray**
 
 Right-click the tray icon to access:
-    • Show/Hide app
-    • Quick log water/weight
-    • View history
-    • GitHub link
-    • Quit
+
+• Show/Hide app
+• Quick log water/weight
+• View history
+• GitHub link
+• Quit
 
 **Screenshots**
 
 
 
 **Tech Stack**
-    • Electron - Desktop framework
-    • Vanilla JavaScript - No frameworks needed
-    • CSS Variables - Dark/Light theme
-    • LocalStorage - Data persistence
+
+• Electron - Desktop framework
+• Vanilla JavaScript - No frameworks needed
+• CSS Variables - Dark/Light theme
+• LocalStorage - Data persistence
 
 **License**
+
 MIT License - see LICENSE for details
 
 **Contributing**
+    
     1. Fork the repository
     2. Create a feature branch (git checkout -b feature/amazing-feature)
     3. Commit your changes (git commit -m 'Add amazing feature')
@@ -69,7 +73,8 @@ MIT License - see LICENSE for details
     5. Open a Pull Request
 
 **Support**
-    • Report Issue
-    • GitHub Repository
+
+• Report Issue
+• GitHub Repository
 
 Made with ❤️ by Vojislav77
