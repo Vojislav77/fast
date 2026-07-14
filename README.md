@@ -52,7 +52,7 @@ Right-click the tray icon to access:
 
 <details>
 
-<summary>Screenshots</summary>
+**<summary>Screenshots</summary>**
 
 ### WebApp
 
