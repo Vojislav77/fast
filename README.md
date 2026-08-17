@@ -2,6 +2,8 @@
 
 <img width="91" height="21" alt="image" src="https://github.com/user-attachments/assets/94127b3a-3353-4e64-ae05-dbe9d3b43778" /> <img width="79" height="21" alt="image" src="https://github.com/user-attachments/assets/b2419950-12c0-41f0-9ff1-f9d0a1b99689" /> <img width="97" height="21" alt="image" src="https://github.com/user-attachments/assets/05f75b37-0809-42f2-b579-9c6ddbc46f11" />
 
+### v1.1.0 — Fixed: App icon now shows in titlebar and KDE Plasma taskbar
+
 
 ## A beautiful, feature-rich intermittent fasting tracker with system tray support.
 
@@ -36,8 +38,8 @@
 
 **AppImage (Portable)**
     
-    chmod +x FAST-1.0.0.AppImage
-    ./FAST-1.0.0.AppImage
+    chmod +x FAST-1.1.0.AppImage
+    ./FAST-1.1.0.AppImage
 
 **From Source**
     
@@ -75,7 +77,19 @@ Right-click the tray icon to access:
 
 **License**
 
-MIT License - see [LICENSE](https://github.com/Vojislav77/fast/blob/main/LICENSE) for details
+MIT License - see [LICENSE](https://github.com/Vojislav77/fast/blob/main/LICENSE) for details
+
+## What's New in v1.1.0
+
+- **Fixed: App icon in titlebar** — Icon now loads via `fs.readFileSync` + `nativeImage.createFromBuffer` instead of file path, which fixes silent failures on read-only AppImage (squashfs) filesystems
+- **Fixed: KDE Plasma taskbar icon** — Auto-installs `.desktop` file and icon to `~/.local/share/` on first launch so Plasma can match the running window to the correct icon
+- **Fixed: Broken icon theme directory** — Replaced invalid `0x0` hicolor directory with properly sized icons (16x16 through 512x512)
+- **Fixed: Icon packed inside asar** — Moved icon to `extraResources` (outside asar) for reliable filesystem access
+- **Added: Debug logging** — Writes diagnostics to `/tmp/fast-tracker-debug.log` for troubleshooting
+
+## What's New in v1.0.0
+
+Initial release with fasting timer, water tracker, weight log, system tray, dark/light theme, and notifications.
 
 **Contributing**
     
