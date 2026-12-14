@@ -1,0 +1,27 @@
+{
+  "appId": "com.vojislav77.fast",
+  "productName": "FAST",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist/**/*",
+    "dist-electron/**/*",
+    "assets/icon.ico",
+    "assets/icon.png",
+    "assets/tray-icon.png",
+    "package.json"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "assets/icon.ico"
+  },
+  "portable": {
+    "artifactName": "FAST-Portable.exe"
+  }
+}

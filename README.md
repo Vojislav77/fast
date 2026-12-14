@@ -1,107 +1,100 @@
-## FAST — Intermittent Fasting Tracker
+# FAST — Intermittent Fasting Tracker
 
-<img width="91" height="21" alt="image" src="https://github.com/user-attachments/assets/94127b3a-3353-4e64-ae05-dbe9d3b43778" /> <img width="79" height="21" alt="image" src="https://github.com/user-attachments/assets/b2419950-12c0-41f0-9ff1-f9d0a1b99689" /> <img width="97" height="21" alt="image" src="https://github.com/user-attachments/assets/05f75b37-0809-42f2-b579-9c6ddbc46f11" />
+A modern, privacy-focused **Intermittent Fasting, Hydration & Weight Tracker** with a clean Windows 11 desktop look. Runs as a standalone portable Windows `.exe` with system tray and global shortcuts (no installation required) or as an offline-ready web app / PWA.
 
-### v1.1.0 — Fixed: App icon now shows in titlebar and KDE Plasma taskbar
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Electron](https://img.shields.io/badge/Desktop-Windows%2011%20Portable-564ed4.svg)](electron-builder.json)
+[![React + TypeScript](https://img.shields.io/badge/React-TypeScript-229268.svg)](package.json)
 
+## Screenshots
 
-## A beautiful, feature-rich intermittent fasting tracker with system tray support.
+### Light Mode (Default)
 
-<img width="823" height="1229" alt="fast-appimage-1" src="https://github.com/user-attachments/assets/bbc64a04-d9ef-4d4e-9a07-e060e38b6fa8" />
+![FAST Light Mode](docs/screenshot-light.png)
 
-<details>
+### Dark Mode
 
-<summary>All Screenshots</summary>
-
-### WebApp
-<img width="542" height="1243" alt="fast-browser-1" src="https://github.com/user-attachments/assets/0fa35e94-5217-478f-80bf-11c0896fcefc" /><img width="502" height="707" alt="fast-browser-2" src="https://github.com/user-attachments/assets/e96fda09-fa7f-4bba-995d-998b93e41849" /><img width="524" height="671" alt="fast-browser-3" src="https://github.com/user-attachments/assets/3507ba6d-df13-43ea-bf67-06bdf823ccf7" /><img width="528" height="398" alt="fast-browser-4" src="https://github.com/user-attachments/assets/984bbb59-ec0c-4242-a5a1-9cf9f85b2a9d" /><img width="529" height="702" alt="fast-browser-5" src="https://github.com/user-attachments/assets/27ee5a20-a723-4e8f-81c0-933fa5c3be31" />
-
-### AppImage
-<img width="823" height="1229" alt="fast-appimage-1" src="https://github.com/user-attachments/assets/bbc64a04-d9ef-4d4e-9a07-e060e38b6fa8" /><img width="340" height="312" alt="fast-appimage-2" src="https://github.com/user-attachments/assets/ea421cf9-604c-4601-9f54-ece202621b2a" />
-
-</details>
-
+![FAST Dark Mode](docs/screenshot-dark.png)
 
 ## Features
 
-- **Fasting Timer** - Multiple protocols (16/8, 18/6, 20/4, OMAD, FLEX)
-- **Water Tracker** - Log daily water intake with visual cups
-- **Weight Log** - Track weight with mini chart
-- **Fast History** - Complete history with edit/delete
-- **Streak Counter** - Track your fasting streak
-- **System Tray** - Runs in background with quick actions
-- **Dark/Light Theme** - Easy on the eyes
-- **Notifications** - Reminders for fasting/eating windows
-- **Native Linux App** - AppImage for Linux
+- **Windows 11 Desktop Experience** — Clean Fluent-inspired neutral surfaces, custom scrollbars, modern app icon, and instant **Light / Dark** mode toggle.
+- **Circular Fasting & Eating Timer** — Precision SVG progress ring with `tabular-nums` digits, live fasting/eating window tracking, physiological stage indicator, **Count down / Count up** toggle, and protocols (`16/8`, `18/6`, `20/4`, `OMAD`, and custom **FLEX**).
+- **Water Intake Tracker** — Visual interactive glass grid, configurable daily goal (`1–30` glasses), quick-add buttons (`+250 ml`, `+500 ml`, `+750 ml`), entry editing/deletion, and automatic midnight reset.
+- **Weight Log & Trend Chart** — Log daily weight in `kg` or `lbs` with a smooth SVG trend line, delta badge, and inline edit/delete history.
+- **7-Day Activity & Fasting History** — Daily fasting bar chart, 7-day stats summary, streak counter, inline session notes, status toggle (`Completed` / `Partial`), duration editor, and **Export CSV** (native Windows Save dialog in the desktop app).
+- **System Tray, Shortcuts & Alerts** — Minimizes to the Windows system tray, supports global shortcuts, native desktop notifications, water reminders, and subtle Web Audio milestone chimes.
+- **100% Private & Offline** — All fasting logs, hydration entries, weight history, and settings stay strictly local on your device (backwards-compatible with v1 `fast_app_v1` data).
 
-## Installation
+## Running on Windows (Portable — No Installation Required)
 
-**AppImage (Portable)**
-    
-    chmod +x FAST-1.1.0.AppImage
-    ./FAST-1.1.0.AppImage
+1. Double-click **`Start FAST.bat`** in this folder (automatically launches `release/FAST-Portable.exe` if built, or starts Electron locally), or run:
+   ```bash
+   npm start
+   ```
 
-**From Source**
-    
-    git clone https://github.com/yourusername/fast-tracker.git
-    cd fast-tracker
-    npm install
-    npm start
+## Building the Standalone Portable `.exe`
 
-**Keyboard Shortcuts**
+To package FAST into a single standalone Windows executable (`release/FAST-Portable.exe`) with the embedded modern icon:
+
+```bash
+npm install
+npm run build:portable
+```
+
+The resulting `release/FAST-Portable.exe` can be copied anywhere or uploaded to GitHub Releases — no installer needed.
+
+## Previous Linux Version (AppImage)
+
+If you are on Linux, the previous **v1.1.0** release is still available as a portable **AppImage** (`FAST-1.1.0.AppImage`) on the [GitHub Releases page](https://github.com/Vojislav77/fast/releases):
+
+```bash
+chmod +x FAST-1.1.0.AppImage
+./FAST-1.1.0.AppImage
+```
+
+## Keyboard Shortcuts (Desktop)
 
 | Shortcut | Action |
 | --- | --- |
-| Alt+Shift+F | Show/Hide app (global) |
-| Ctrl+Shift+W | Quick log water |
-| Ctrl+Shift+E | Quick log weight |
+| `Alt + Shift + F` | Show / Hide FAST window |
+| `Ctrl + Shift + W` | Quick log one glass of water (+250 ml) |
+| `Ctrl + Shift + E` | Jump to Weight log |
 
-
-**System Tray**
+## System Tray
 
 Right-click the tray icon to access:
 
-- Show/Hide app
-- Quick log water/weight
+- Show / Hide FAST
+- Quick log water (+250 ml)
+- Log weight
 - View history
-- GitHub link
-- Quit
+- Quit FAST
 
+## Running as a Web App / PWA
 
-**Tech Stack**
+You can also run or deploy the web frontend on its own:
 
-- Electron - Desktop framework
-- Vanilla JavaScript - No frameworks needed
-- CSS Variables - Dark/Light theme
-- LocalStorage - Data persistence
+```bash
+npm install
+npm run dev:vite       # Local dev server at http://localhost:5173
+npm run build:renderer # Production static bundle in dist/
+```
 
-**License**
+## Tech Stack
 
-MIT License - see [LICENSE](https://github.com/Vojislav77/fast/blob/main/LICENSE) for details
+- **Desktop**: Electron 35 + `electron-builder` (Windows x64 Portable `.exe`)
+- **Frontend**: React 18, TypeScript, Vite 6, Lucide Icons
+- **Storage & Audio**: LocalStorage (backwards-compatible with v1 data), Web Audio API
 
-## What's New in v1.1.0
+## What's New in v2.0.0
 
-- **Fixed: App icon in titlebar** — Icon now loads via `fs.readFileSync` + `nativeImage.createFromBuffer` instead of file path, which fixes silent failures on read-only AppImage (squashfs) filesystems
-- **Fixed: KDE Plasma taskbar icon** — Auto-installs `.desktop` file and icon to `~/.local/share/` on first launch so Plasma can match the running window to the correct icon
-- **Fixed: Broken icon theme directory** — Replaced invalid `0x0` hicolor directory with properly sized icons (16x16 through 512x512)
-- **Fixed: Icon packed inside asar** — Moved icon to `extraResources` (outside asar) for reliable filesystem access
-- **Added: Debug logging** — Writes diagnostics to `/tmp/fast-tracker-debug.log` for troubleshooting
+- Complete Windows 11 Fluent UI redesign with Light & Dark modes and 2-column desktop Overview workspace
+- New modern vector & multi-resolution Windows app icon (`icon.ico`, `icon.png`, `tray-icon.png`, `favicon.svg`)
+- Standalone Windows 11 portable `.exe` build (`release/FAST-Portable.exe`) + `Start FAST.bat` launcher
+- Inline editing for water, weight, and fasting history (replaced browser `prompt`/`confirm` dialogs)
+- Added CSV export, session notes, physiological fasting stage indicator, count-up/count-down mode, and Web Audio milestone chimes
 
-## What's New in v1.0.0
+## License
 
-Initial release with fasting timer, water tracker, weight log, system tray, dark/light theme, and notifications.
-
-**Contributing**
-    
-    1. Fork the repository
-    2. Create a feature branch (git checkout -b feature/amazing-feature)
-    3. Commit your changes (git commit -m 'Add amazing feature')
-    4. Push to the branch (git push origin feature/amazing-feature)
-    5. Open a Pull Request
-
-**Support**
-
-- [Report Issue](https://github.com/Vojislav77/fast/issues)
-- [GitHub Repository](https://github.com/Vojislav77)
-
-Made with ❤️ by Vojislav77
+MIT License — see [LICENSE](LICENSE) for details.

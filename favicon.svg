@@ -1,13 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#4c1d95"/>
-      <stop offset="100%" stop-color="#7c3aed"/>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4b47c9"/>
+      <stop offset="55%" stop-color="#6255e0"/>
+      <stop offset="100%" stop-color="#7c5ce6"/>
+    </linearGradient>
+    <linearGradient id="sheenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="arcGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#d8f5ec"/>
     </linearGradient>
   </defs>
-  <circle cx="32" cy="32" r="28" fill="url(#grad2)"/>
-  <circle cx="32" cy="32" r="20" fill="none" stroke="#fefefe" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 6"/>
-  <text x="32" y="36" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" fill="#fefefe">
-    FAST
-  </text>
+
+  <!-- Rounded Windows 11 Fluent tile -->
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bgGrad)"/>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#sheenGrad)"/>
+  <rect x="26" y="26" width="460" height="460" rx="110" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="4"/>
+
+  <!-- Subtle full track ring -->
+  <circle cx="256" cy="256" r="144" fill="none" stroke="#ffffff" stroke-opacity="0.20" stroke-width="34"/>
+
+  <!-- Bold 270-degree fasting progress arc (from 12 o'clock clockwise to 9 o'clock) -->
+  <path
+    d="M 256 112 A 144 144 0 1 1 112 256"
+    fill="none"
+    stroke="url(#arcGrad)"
+    stroke-width="34"
+    stroke-linecap="round"
+  />
+
+  <!-- Crisp geometric timer needle / bolt accent -->
+  <line x1="256" y1="256" x2="256" y2="174" stroke="#ffffff" stroke-width="22" stroke-linecap="round"/>
+  <line x1="256" y1="256" x2="318" y2="288" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-opacity="0.92"/>
+  <circle cx="256" cy="256" r="22" fill="#ffffff"/>
+
+  <!-- Emerald eating-window completion dot at 9 o'clock end -->
+  <circle cx="112" cy="256" r="26" fill="#34d399"/>
+  <circle cx="112" cy="256" r="12" fill="#ffffff"/>
 </svg>
